@@ -42,6 +42,28 @@ type SaplingBundle struct {
 	ValueBalance int64
 	Anchor       *[32]byte // shared spend anchor (present iff Spends non-empty)
 	BindingSig   [64]byte  // present iff Spends|Outputs non-empty
+
+	// V7Auth holds the v7 (ZIP 248) authorizing data and is nil for pre-v7
+	// transactions. In v7 the spend and output payload effecting fields are
+	// unchanged, but the anchor, proofs, and signatures travel in the
+	// mAuthBundles map, each signature prefixed by a sighashInfo field, and
+	// ValueBalance comes from the mValuePoolDeltas map.
+	V7Auth *SaplingAuthV7
+}
+
+// SighashSig is a v7 signature: a sighashInfo field followed by the 64-byte
+// signature (ZIP 248 §Signature encodings).
+type SighashSig struct {
+	SighashInfo []byte   // raw sighashInfo bytes, without length prefix
+	Sig         [64]byte // RedJubjub signature (RedDSA over Jubjub)
+}
+
+// SaplingAuthV7 is the v7 Sapling authorizing data (bundle variant 0).
+type SaplingAuthV7 struct {
+	SpendProofs   [][]byte     // Groth16 proof per spend, in wire order
+	SpendAuthSigs []SighashSig // one per spend, in wire order
+	OutputProofs  [][]byte     // Groth16 proof per output, in wire order
+	BindingSig    SighashSig
 }
 
 var errCompactTooLarge = errors.New("zcash: compact size exceeds maximum")

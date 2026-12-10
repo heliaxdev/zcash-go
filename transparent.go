@@ -26,6 +26,12 @@ type TxIn struct {
 	Prevout   OutPoint
 	ScriptSig []byte
 	Sequence  uint32
+
+	// SighashInfo is the raw sighashInfo field of the input's authorizing
+	// data (ZIP 248), without its CompactSize length prefix. It is nil for
+	// pre-v7 transactions, whose scriptSig carries no sighash information.
+	// For sighash variant 0 the encoding is the single byte 0x00.
+	SighashInfo []byte
 }
 
 // TxOut is a transparent transaction output.
@@ -34,11 +40,28 @@ type TxOut struct {
 	ScriptPubKey []byte
 }
 
+// PqTxOut is a post-quantum transparent output (ZIP 273), introduced by v7.
+// Its outpoint index continues after the legacy outputs: PQ output j spends
+// outpoint (txid, len(vout)+j).
+type PqTxOut struct {
+	Value  int64
+	Format byte // commitment format
+	Scheme byte // signature scheme
+
+	// Commitment is the format-0 body commitment: BLAKE2b-256 of the spending
+	// body, personalized "ZcashIP273Script".
+	Commitment [32]byte
+}
+
 // TransparentBundle contains the transparent inputs and outputs of a tx.
-// It is nil when both vin and vout are empty.
+// It is nil when both vin and vout are empty. In v7 the PQ input and output
+// lists (ZIP 273) follow the legacy lists; PQVin/PQVout are nil for pre-v7
+// transactions.
 type TransparentBundle struct {
-	Vin  []TxIn
-	Vout []TxOut
+	Vin    []TxIn
+	Vout   []TxOut
+	PQVin  []TxIn
+	PQVout []PqTxOut
 }
 
 func readOutPoint(r io.Reader) (OutPoint, error) {

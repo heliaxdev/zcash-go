@@ -25,6 +25,19 @@ type OrchardBundle struct {
 	Anchor       [32]byte
 	Proof        []byte
 	BindingSig   [64]byte
+
+	// V7Auth holds the v7 (ZIP 248) authorizing data and is nil for pre-v7
+	// transactions. In v7 the action effecting fields are unchanged, but the
+	// anchor, Halo2 proof, and signatures travel in the mAuthBundles map,
+	// each signature prefixed by a sighashInfo field, and ValueBalance comes
+	// from the mValuePoolDeltas map.
+	V7Auth *OrchardAuthV7
+}
+
+// OrchardAuthV7 is the v7 Orchard/Ironwood authorizing data (bundle variant 0).
+type OrchardAuthV7 struct {
+	SpendAuthSigs []SighashSig // one per action, in wire order
+	BindingSig    SighashSig
 }
 
 // IronwoodAction is an Ironwood action description. The Ironwood pool (ZIP 229)

@@ -5,7 +5,7 @@ import (
 	"io"
 )
 
-// Transaction is a parsed Zcash transaction (Sapling+: V4, V5 or V6).
+// Transaction is a parsed Zcash transaction (Sapling+: V4, V5, V6 or V7).
 type Transaction struct {
 	Version           TxVersion
 	ConsensusBranchID BranchId
@@ -15,8 +15,8 @@ type Transaction struct {
 	Transparent *TransparentBundle
 	Sprout      *SproutBundle // only present in v4
 	Sapling     *SaplingBundle
-	Orchard     *OrchardBundle  // only present in v5/v6
-	Ironwood    *IronwoodBundle // only present in v6
+	Orchard     *OrchardBundle  // v5/v6: Orchard pool; v7: bundleType 3
+	Ironwood    *IronwoodBundle // v6: bundleType 4; v7: Ironwood pool
 }
 
 // Parse reads a Zcash transaction from r. It returns [ErrSkipped] for
@@ -49,6 +49,8 @@ func Parse(r io.Reader) (*Transaction, error) {
 		return parseV5(r)
 	case version == v6TxVersion && vgid == v6VersionGroupID:
 		return parseV6(r)
+	case version == v7TxVersion && vgid == v7VersionGroupID:
+		return parseV7(r)
 	default:
 		return nil, fmt.Errorf("%w: unknown version %d group_id 0x%08x", ErrSkipped, version, vgid)
 	}

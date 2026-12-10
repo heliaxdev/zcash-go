@@ -14,10 +14,15 @@ Supported transaction versions:
 - **V4** (Sapling .. Nu6.3) — transparent bundle, Sapling shielded bundle,
   Sprout joinsplits. Retired at NU7 (ZIP 2003); historical V4 transactions
   still parse.
-- **V5** (NU5 .. Nu6.3, still valid in NU7) — transparent bundle, Sapling shielded bundle, Orchard
+- **V5** (NU5 .. NU8) — transparent bundle, Sapling shielded bundle, Orchard
   shielded bundle.
-- **V6** (NU6.3 .. NU7, ZIP 229) — transparent bundle, Sapling shielded bundle,
+- **V6** (NU6.3 .. NU8, ZIP 229) — transparent bundle, Sapling shielded bundle,
   Orchard shielded bundle, Ironwood shielded bundle.
+- **V7** (NU8/Bonsai, ZIP 248) — extensible bundle-map format: transparent
+  bundle (including post-quantum inputs/outputs, ZIP 273), Sapling, Orchard
+  and Ironwood bundles, with shielded value balances taken from the
+  `mValuePoolDeltas` map. Coinbase, fee (ZIP 2002), ZIP 233 NSM and
+  unregistered bundle types are skipped opaquely.
 
 NU7 retains the V5 and V6 wire formats unchanged (mainnet activation height
 3,543,405, consensus branch id `0x77190AD9`).
@@ -28,7 +33,7 @@ return `ErrSkipped`.
 Only deserialization is implemented; transaction txid computation (blake2b
 digest tree) and cryptographic validity checks (curve points, field elements)
 are out of scope. Structural validation (canonical CompactSize encoding, the
-`0x02000000` consensus bound) is enforced.
+`0x02000000` consensus bound, v7 bundle-map invariants) is enforced.
 
 ## Usage
 
@@ -84,6 +89,8 @@ func main() {
   Consensus, §4.4 Spend Descriptions, §4.5 Output Descriptions.
 - [ZIP 225][zip-225] — Version 5 Transaction Format.
 - [ZIP 229][zip-229] — Version 6 Transaction Format (Ironwood pool).
+- [ZIP 248][zip-248] — Version 7 Transaction Format.
+- [ZIP 273][zip-273] — Post-Quantum Transparent Signatures.
 - [librustzcash][librustzcash] — the canonical Rust implementation this parser
   follows.
 
@@ -91,6 +98,8 @@ func main() {
 [protocol]: https://zips.z.cash/protocol/protocol.pdf
 [zip-225]: https://zips.z.cash/zip-0225
 [zip-229]: https://zips.z.cash/zip-0229
+[zip-248]: https://zips.z.cash/zip-0248
+[zip-273]: https://zips.z.cash/zip-0273
 
 ## License
 

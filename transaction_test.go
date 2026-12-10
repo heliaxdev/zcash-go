@@ -240,5 +240,3 @@ func TestBranchIdFromU32(t *testing.T) {
 		t.Error("branchIdFromU32(0x77190AD8) accepted, want rejected (retired proposal)")
 	}
 }
-
-
