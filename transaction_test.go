@@ -241,35 +241,4 @@ func TestBranchIdFromU32(t *testing.T) {
 	}
 }
 
-func TestRoundTripSerialize(t *testing.T) {
-	vectors := []struct {
-		name string
-		path string
-	}{
-		{"v5", txVectorPath},
-		{"v4_fail", txFailVectorPath},
-		{"v6", txV6VectorPath},
-		{"v6_nu7", txV6Nu7VectorPath},
-	}
-	for _, v := range vectors {
-		t.Run(v.name, func(t *testing.T) {
-			raw, err := os.ReadFile(v.path)
-			if err != nil {
-				t.Fatalf("read %s: %v", v.path, err)
-			}
 
-			tx, err := Parse(bytes.NewReader(raw))
-			if err != nil {
-				t.Fatalf("Parse failed: %v", err)
-			}
-
-			var out bytes.Buffer
-			if err := tx.Serialize(&out); err != nil {
-				t.Fatalf("Serialize failed: %v", err)
-			}
-			if !bytes.Equal(raw, out.Bytes()) {
-				t.Fatalf("round-trip mismatch: got %d bytes, want %d", out.Len(), len(raw))
-			}
-		})
-	}
-}

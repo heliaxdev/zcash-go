@@ -58,33 +58,6 @@ func readCompactSize(r io.Reader) (uint64, error) {
 	return result, nil
 }
 
-// writeCompactSize writes a CompactSize integer to w.
-func writeCompactSize(w io.Writer, size uint64) error {
-	switch {
-	case size < 253:
-		_, err := w.Write([]byte{byte(size)})
-		return err
-	case size <= 0xFFFF:
-		var b [3]byte
-		b[0] = 253
-		binary.LittleEndian.PutUint16(b[1:], uint16(size))
-		_, err := w.Write(b[:])
-		return err
-	case size <= 0xFFFFFFFF:
-		var b [5]byte
-		b[0] = 254
-		binary.LittleEndian.PutUint32(b[1:], uint32(size))
-		_, err := w.Write(b[:])
-		return err
-	default:
-		var b [9]byte
-		b[0] = 255
-		binary.LittleEndian.PutUint64(b[1:], size)
-		_, err := w.Write(b[:])
-		return err
-	}
-}
-
 // readU32LE reads a little-endian uint32.
 func readU32LE(r io.Reader) (uint32, error) {
 	var b [4]byte

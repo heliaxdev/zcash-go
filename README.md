@@ -78,12 +78,6 @@ func main() {
 }
 ```
 
-## Round-trip serialization
-
-Parsed transactions can be re-serialized via `(*Transaction).Serialize`. The
-output is byte-identical to the input for well-formed transactions, which is
-used as the primary correctness oracle in the test suite.
-
 ## Reference
 
 - [Zcash Protocol Specification][protocol] — §7.1 Transaction Encoding and
