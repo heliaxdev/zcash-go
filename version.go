@@ -21,8 +21,8 @@ const (
 	TxVersionSprout TxVersion = iota
 	TxVersionV3               // Overwinter. Not supported.
 	TxVersionV4               // Sapling .. Nu6.3; retired at NU7 (ZIP 2003)
-	TxVersionV5               // NU5 .. NU8; retired at NU8 activation (ZIP 248)
-	TxVersionV6               // NU6.3 (ZIP 229): Ironwood pool; NU7 .. NU8
+	TxVersionV5               // NU5 .. NU8; still valid in NU8 (with the NU8 branch id)
+	TxVersionV6               // NU6.3 (ZIP 229): Ironwood pool; NU7 .. NU8; suggested in NU8
 	TxVersionV7               // NU8 (ZIP 248): Bonsai
 )
 
